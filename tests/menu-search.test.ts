@@ -4,7 +4,36 @@ import {
   menuFilterSearch,
   menuResultsPath,
   readMenuFilters,
+  matchesMenuSearch,
 } from "../shared/menu-search";
+
+test("Dish search tolerates pasted whitespace without changing matching words", () => {
+  const text = "Фо Бо Суп с говядиной Рисовая лапша и свежая зелень";
+  for (const query of [
+    "фо бо",
+    " Фо Бо ",
+    "  ФО   БО  ",
+    "фо\tбо",
+    "фо\nбо",
+    "фо\u00a0бо",
+    "фо\u202fбо",
+    "  суп   с говядиной ",
+    " свежая   зелень ",
+  ]) {
+    assert.equal(matchesMenuSearch(text, query), true, JSON.stringify(query));
+  }
+  assert.equal(matchesMenuSearch("Комбо с Фо Бо", "  фо   бо "), true);
+  assert.equal(matchesMenuSearch("Фо\u00a0Бо", "фо бо"), true);
+  assert.equal(matchesMenuSearch(text, "том ям"), false);
+  assert.equal(matchesMenuSearch(text, "фобо"), false);
+});
+
+test("Clearing a dish search or entering only whitespace shows all dishes", () => {
+  for (const query of ["", " ", "   ", "\t\n\u00a0"]) {
+    assert.equal(matchesMenuSearch("Фо Бо", query), true);
+    assert.equal(matchesMenuSearch("Чай", query), true);
+  }
+});
 
 test("Shared search URLs round-trip Cyrillic, special characters and categories", () => {
   for (const query of ["Мык", "Фо Бо", "рис & чай + 50% #1?", ""]) {

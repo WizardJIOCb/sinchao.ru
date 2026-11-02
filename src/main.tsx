@@ -55,6 +55,7 @@ import { registrationSource } from "../shared/app-registration";
 import { ShareMenuSearch } from "./ShareMenuSearch";
 import {
   readMenuFilters,
+  matchesMenuSearch,
   menuFilterSearch,
   menuResultsPath,
   type MenuFilters,
@@ -398,10 +399,10 @@ function App() {
   const filtered = menu.dishes.filter(
     (d) =>
       (category === "all" || d.categoryId === category) &&
-      (!query ||
-        `${d.name} ${d.localizedName} ${d.description}`
-          .toLowerCase()
-          .includes(query.toLowerCase())),
+      matchesMenuSearch(
+        `${d.name} ${d.localizedName} ${d.description}`,
+        query,
+      ),
   );
   return (
     <>

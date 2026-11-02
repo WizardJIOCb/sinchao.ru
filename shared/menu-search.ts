@@ -1,5 +1,11 @@
 export type MenuFilters = { query: string; category: string };
 
+export function matchesMenuSearch(text: string, query: string) {
+  const normalize = (value: string) =>
+    value.trim().replace(/\s+/g, " ").toLowerCase();
+  return normalize(text).includes(normalize(query));
+}
+
 export function readMenuFilters(search: string): MenuFilters {
   const params = new URLSearchParams(search);
   return {
