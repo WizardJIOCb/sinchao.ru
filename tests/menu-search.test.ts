@@ -35,6 +35,17 @@ test("Clearing a dish search or entering only whitespace shows all dishes", () =
   }
 });
 
+test("Search links trim outer whitespace and omit whitespace-only queries", () => {
+  const filters = { query: " \tФо Бо\u00a0 ", category: "soups" };
+  const url = new URL(menuResultsPath(filters), "https://sinchao.ru");
+  assert.equal(url.searchParams.get("q"), "Фо Бо");
+  assert.deepEqual(readMenuFilters("?q=%20%D0%A4%D0%BE+%D0%91%D0%BE%20"), {
+    query: "Фо Бо",
+    category: "all",
+  });
+  assert.equal(menuResultsPath({ query: "  \t", category: "all" }), "/menu");
+});
+
 test("Shared search URLs round-trip Cyrillic, special characters and categories", () => {
   for (const query of ["Мык", "Фо Бо", "рис & чай + 50% #1?", ""]) {
     const filters = { query, category: "soups" };

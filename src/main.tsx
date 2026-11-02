@@ -710,8 +710,24 @@ function App() {
                     placeholder="Например, фо бо или креветки"
                     value={query}
                     onChange={(e) =>
-                      updateMenuFilters({ query: e.target.value, category })
+                      updateMenuFilters({
+                        query: e.target.value.trimStart(),
+                        category,
+                      })
                     }
+                    onBlur={(e) =>
+                      updateMenuFilters({
+                        query: e.currentTarget.value.trim(),
+                        category,
+                      })
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter")
+                        updateMenuFilters({
+                          query: e.currentTarget.value.trim(),
+                          category,
+                        });
+                    }}
                   />
                 </span>
               </label>

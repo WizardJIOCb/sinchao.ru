@@ -9,14 +9,15 @@ export function matchesMenuSearch(text: string, query: string) {
 export function readMenuFilters(search: string): MenuFilters {
   const params = new URLSearchParams(search);
   return {
-    query: params.get("q") ?? "",
+    query: (params.get("q") ?? "").trim(),
     category: params.get("category") || "all",
   };
 }
 
 export function menuFilterSearch(filters: MenuFilters, search = "") {
   const params = new URLSearchParams(search);
-  if (filters.query) params.set("q", filters.query);
+  const query = filters.query.trim();
+  if (query) params.set("q", query);
   else params.delete("q");
   if (filters.category !== "all") params.set("category", filters.category);
   else params.delete("category");
